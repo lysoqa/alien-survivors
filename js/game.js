@@ -277,6 +277,11 @@ function chainLightning(from) {
   return true;
 }
 
+// Tastenname für die Anzeige (WASD-Modus: Fähigkeiten auf 1-5)
+function keyLabel(k) {
+  if (k === 'lmb') return 'LMB';
+  return SAVE.controls === 'wasd' ? String(SKILL_ORDER.indexOf(k)) : k.toUpperCase();
+}
 function skillLocked(k) {
   if (!P.unlocked[k]) return true;
   if (P.beam) return true;
@@ -384,6 +389,10 @@ function updatePlayer(dt) {
   // Bewegung: Pfeiltasten oder Rechtsklick (halten = folgen)
   let dx = 0, dy = 0;
   if (INPUT.keys.has('ArrowLeft')) dx--; if (INPUT.keys.has('ArrowRight')) dx++;
+  if (SAVE.controls === 'wasd') {
+    if (INPUT.keys.has('KeyA')) dx--; if (INPUT.keys.has('KeyD')) dx++;
+    if (INPUT.keys.has('KeyW')) dy--; if (INPUT.keys.has('KeyS')) dy++;
+  }
   if (INPUT.keys.has('ArrowUp')) dy--; if (INPUT.keys.has('ArrowDown')) dy++;
   if (dx || dy) { P.tx = null; }
   else {
@@ -678,11 +687,11 @@ function openChoice(title) {
   const pool = UPGRADES.filter(u => (G.up[u.id] || 0) < u.max && (!u.skill || P.unlocked[u.skill])
     && (u.id !== 'cdr' || Object.keys(P.unlocked).length > 1));
   const pick = [];
-  // ab UNLOCK_LEVEL: immer mindestens eine Freischalt-Karte, solange noch etwas gesperrt ist
-  const locked = G.level >= UNLOCK_LEVEL ? UNLOCKS.filter(u => !P.unlocked[u.unlock]) : [];
-  if (locked.length) {
-    pick.push(locked.splice(Math.floor(Math.random() * locked.length), 1)[0]);
-    pool.push(...locked);
+  // Freischalt-Level (UNLOCK_PLAN): nur die neuen Fähigkeiten zur Wahl
+  const lvl = G.level - G.pendingLevels + 1;
+  if (title === 'LEVEL UP!' && UNLOCK_PLAN[lvl]) {
+    const opts = UNLOCKS.filter(u => UNLOCK_PLAN[lvl].includes(u.unlock) && !P.unlocked[u.unlock]);
+    if (opts.length) { G.choices = opts; INPUT.ldown = false; SND.play('level'); return; }
   }
   while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   for (const f of FALLBACK_UPGRADES) if (pick.length < 3) pick.push(f);

@@ -15,9 +15,12 @@ Der Nutzer vibecodet, spricht Deutsch und ist kein Profi. Kurz und verständlich
 - Q Black Hole: fliegt zum Mauszeiger, zieht leicht an, leichter Dauerschaden.
 - W Schleimschild: läuft er nach 5 s ab, **ohne ganz verbraucht** zu sein, verschießt er Schleimspritzer auf Gegner (Schaden steigt mit dem Rest-Schild).
 - E Alien-Tentakel: spawnt vor Kynox, spuckt Gift (Dauerschaden), Vergiftete stecken Nachbarn an.
-- R Finalform: Kynox wird groß (`FINAL_SCALE`), keine Fähigkeiten, sehr schneller Angriff, jeder Angriff trifft 8 Gegner mit mehr Schaden.
+- R Finalform: Kynox wird groß (`FINAL_SCALE`), keine anderen Fähigkeiten, jeder Linksklick wird zur Blitzkette.
 - T Schleimstrahl: Strahl zum Mauszeiger, langsam laufen, sonst nichts benutzbar, großer Schaden.
-- Steuerung: Laufen mit Rechtsklick (halten) oder Pfeiltasten (W ist eine Fähigkeit, daher kein WASD).
+- Kynox startet nur mit Linksklick. Freischalten nach `UNLOCK_PLAN` (data.js): Level 5 eine aus Q/W/E, Level 10 eine der zwei übrigen, Level 15 die letzte, Level 20 R, Level 25 T. Sonst Werte-Karten (plus Verbesserungen für schon freigeschaltete Fähigkeiten).
+- R ist bewusst schwach: jeder Linksklick wird zur Blitzkette (nicht schneller als normal), lange Abklingzeit.
+- Steuerung: Modus Maus (Rechtsklick/Pfeiltasten laufen, Q W E R T) oder WASD (WASD laufen, Fähigkeiten auf 1-5). Umschalten unter Steuerung oder in der Pause, gespeichert als `SAVE.controls`.
+- Testmodus: `index.html#boss` startet kurz vor dem ersten Boss, unverwundbar.
 
 ## Technik
 - Interne Auflösung 640x360 (`W`, `H` in `gfx.js`), wird pixelig auf das Fenster skaliert.

@@ -82,17 +82,18 @@ function drawHeroSelect(ctx, dt) {
   drawText(ctx, 'KYNOX', x + 70, y + 204, LIME, 2, 'c');
   drawText(ctx, 'DER SCHLEIMBRINGER', x + 70, y + 224, '#c08af0', 1, 'c');
   drawText(ctx, 'LEBEN ' + (HEROES.kynox.hp + (SAVE.meta.hp || 0) * 10), x + 70, y + 240, '#ff8a7a', 1, 'c');
-  drawText(ctx, 'Q-T AB LEVEL ' + UNLOCK_LEVEL + ' FREISCHALTEN', x + 263, y + h - 14, '#ffd84a', 1, 'c');
+  drawText(ctx, 'NEUE FÄHIGKEITEN BEI', x + 263, y + h - 30, '#ffd84a', 1, 'c');
+  drawText(ctx, 'LEVEL 5, 10, 15, 20 UND 25', x + 263, y + h - 18, '#ffd84a', 1, 'c');
   const lines = [
-    ['lmb', 'LINKSKLICK', 'Schleim, jeder 3. Schuss Blitzkette'],
-    ['q', 'Q · BLACK HOLE', 'Zieht Gegner an, Dauerschaden'],
-    ['w', 'W · SCHLEIMSCHILD', 'Schützt. Rest spritzt nach 5 s raus'],
-    ['e', 'E · ALIEN-TENTAKEL', 'Spuckt Gift, Gift steckt an'],
-    ['r', 'R · FINALFORM', 'Jeder Schuss Blitzkette, keine Zauber'],
-    ['t', 'T · SCHLEIMSTRAHL', 'Großer Schaden, langsam laufen'],
+    ['lmb', 'LINKSKLICK', 'Schleim, jeder 3. Blitzkette'],
+    ['q', keyLabel('q') + ' · BLACK HOLE', 'Zieht an, Dauerschaden'],
+    ['w', keyLabel('w') + ' · SCHLEIMSCHILD', 'Schild, Rest spritzt raus'],
+    ['e', keyLabel('e') + ' · ALIEN-TENTAKEL', 'Spuckt Gift, steckt an'],
+    ['r', keyLabel('r') + ' · FINALFORM', 'Jeder Schuss Blitzkette'],
+    ['t', keyLabel('t') + ' · SCHLEIMSTRAHL', 'Großer Schaden, langsam'],
   ];
   lines.forEach(([ic, a, b], i) => {
-    const ly = y + 10 + i * 39;
+    const ly = y + 10 + i * 36;
     ctx.fillStyle = DARK; ctx.fillRect(x + 147, ly - 1, 24, 24); ctx.drawImage(icon(ic), x + 148, ly);
     drawText(ctx, a, x + 178, ly + 2, LIME, 1);
     drawText(ctx, b, x + 178, ly + 13, '#e0d0f0', 1);
@@ -127,22 +128,26 @@ function drawLabor(ctx, dt) {
   button(ctx, W / 2 - 70, H - 32, 140, 22, 'ZURÜCK', () => { SCREEN = 'title'; });
 }
 
+function toggleControls() { SAVE.controls = SAVE.controls === 'wasd' ? 'mouse' : 'wasd'; saveGame(); }
+
 function drawHelp(ctx, dt) {
   drawMenuBg(ctx, dt);
   drawPanel(ctx, 60, 20, W - 120, H - 66, { drips: true });
   drawText(ctx, 'STEUERUNG', W / 2, 34, LIME, 2, 'c');
+  const wasd = SAVE.controls === 'wasd';
   const rows = [
-    ['RECHTSKLICK (HALTEN)', 'Laufen (zum Mauszeiger)'],
-    ['PFEILTASTEN', 'Laufen'],
+    wasd ? ['WASD / PFEILTASTEN', 'Laufen'] : ['RECHTSKLICK (HALTEN)', 'Laufen (zum Mauszeiger)'],
+    wasd ? ['RECHTSKLICK (HALTEN)', 'Laufen (zum Mauszeiger)'] : ['PFEILTASTEN', 'Laufen'],
     ['LINKSKLICK (HALTEN)', 'Schleimschuss zum Mauszeiger'],
-    ['Q W E R T', 'Fähigkeiten (zielen mit der Maus)'],
+    wasd ? ['1 2 3 4 5', 'Fähigkeiten (zielen mit der Maus)'] : ['Q W E R T', 'Fähigkeiten (zielen mit der Maus)'],
     ['1 2 3', 'Karte beim Level-Up wählen'],
     ['ESC', 'Pause'],
     ['M / N', 'Ton an/aus / Musik an/aus'],
   ];
-  rows.forEach(([a, b], i) => { drawText(ctx, a, 90, 66 + i * 20, LIME, 1); drawText(ctx, b, 270, 66 + i * 20, '#ffffff', 1); });
-  const tips = wrapText('Zu Beginn hast du nur den Linksklick. Sammle grüne Kristalle für Level-Ups, ab Level ' + UNLOCK_LEVEL + ' kannst du Q, W, E, R und T freischalten. Jede Minute kommt eine Welle, bei 5:00 und 10:00 ein Boss, bei 15:00 der Endboss. Gold kauft im Labor dauerhafte Verbesserungen.', W - 180, 1);
-  tips.forEach((l, i) => drawText(ctx, l, W / 2, 214 + i * 12, '#c0a8e0', 1, 'c'));
+  rows.forEach(([a, b], i) => { drawText(ctx, a, 90, 58 + i * 18, LIME, 1); drawText(ctx, b, 270, 58 + i * 18, '#ffffff', 1); });
+  button(ctx, W / 2 - 110, 188, 220, 20, wasd ? 'MODUS: WASD + 1-5' : 'MODUS: MAUS + QWERT', toggleControls);
+  const tips = wrapText('Zu Beginn hast du nur den Linksklick. Bei Level 5, 10 und 15 wählst du nacheinander Black Hole, Schleimschild oder Tentakel, bei Level 20 kommt die Finalform, bei Level 25 der Schleimstrahl. Jede Minute kommt eine Welle, bei 5:00 und 10:00 ein Boss, bei 15:00 der Endboss. Gold kauft im Labor dauerhafte Verbesserungen.', W - 180, 1);
+  tips.forEach((l, i) => drawText(ctx, l, W / 2, 216 + i * 11, '#c0a8e0', 1, 'c'));
   button(ctx, W / 2 - 70, H - 36, 140, 22, 'ZURÜCK', () => { SCREEN = 'title'; });
 }
 
@@ -152,7 +157,7 @@ function drawHelp(ctx, dt) {
 function drawChoice(ctx) {
   ctx.fillStyle = 'rgba(14,4,24,0.7)'; ctx.fillRect(0, 0, W, H);
   drawText(ctx, G.choiceTitle, W / 2, 34, G.choiceTitle === 'LEVEL UP!' ? LIME : '#ffd84a', 4, 'c');
-  const cw = 160, chh = 190, gap = 18, x0 = W / 2 - (cw * 3 + gap * 2) / 2, y = 90;
+  const n = G.choices.length, cw = 160, chh = 190, gap = 18, x0 = W / 2 - (cw * n + gap * (n - 1)) / 2, y = 90;
   G.choices.forEach((u, i) => {
     const x = x0 + i * (cw + gap);
     const hov = INPUT.mx >= x && INPUT.mx < x + cw && INPUT.my >= y && INPUT.my < y + chh;
@@ -160,7 +165,7 @@ function drawChoice(ctx) {
     const yy = y + (hov ? -3 : 0);
     ctx.fillStyle = DARK; ctx.fillRect(x + cw / 2 - 24, yy + 16, 48, 48);
     ctx.drawImage(icon(u.icon), x + cw / 2 - 22, yy + 18, 44, 44);
-    drawText(ctx, u.name, x + cw / 2, yy + 76, LIME, 1, 'c');
+    drawText(ctx, u.unlock ? u.name + ' (' + keyLabel(u.unlock) + ')' : u.name, x + cw / 2, yy + 76, LIME, 1, 'c');
     const lv = G.up[u.id] || 0;
     if (u.max < 99) {
       drawText(ctx, u.unlock ? 'NEUE FÄHIGKEIT!' : lv ? 'STUFE ' + (lv + 1) + '/' + u.max : 'NEU!', x + cw / 2, yy + 90, lv ? '#c08af0' : '#ffd84a', 1, 'c');
@@ -179,11 +184,12 @@ function drawPause(ctx) {
   button(ctx, bx, 110, 160, 26, 'WEITER', () => { G.state = 'play'; }, { s: 2 });
   button(ctx, bx, 144, 160, 22, SND.muted ? 'TON: AUS' : 'TON: AN', () => { SND.toggle(); SAVE.muted = SND.muted; saveGame(); });
   button(ctx, bx, 172, 160, 22, MUSIC.on ? 'MUSIK: AN' : 'MUSIK: AUS', () => { MUSIC.toggle(); SAVE.music = MUSIC.on; saveGame(); });
-  button(ctx, bx, 200, 160, 22, 'AUFGEBEN', () => { endRun(false); });
+  button(ctx, bx, 200, 160, 22, SAVE.controls === 'wasd' ? 'STEUERUNG: WASD' : 'STEUERUNG: MAUS', toggleControls);
+  button(ctx, bx, 228, 160, 22, 'AUFGEBEN', () => { endRun(false); });
   // Übersicht der Verbesserungen
   const ups = Object.keys(G.up).map(id => [UPGRADES.find(u => u.id === id) || FALLBACK_UPGRADES.find(u => u.id === id), G.up[id]]).filter(a => a[0] && a[0].max < 99);
   ups.forEach(([u, lv], i) => {
-    const x = 20 + (i % 8) * 76, y = 236 + Math.floor(i / 8) * 34;
+    const x = 20 + (i % 8) * 76, y = 262 + Math.floor(i / 8) * 30;
     ctx.fillStyle = DARK; ctx.fillRect(x - 1, y - 1, 24, 24); ctx.drawImage(icon(u.icon), x, y);
     drawText(ctx, lv + '/' + u.max, x + 27, y + 8, LIME, 1);
   });

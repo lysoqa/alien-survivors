@@ -387,7 +387,7 @@ function drawHUD(ctx) {
     // aktiv-Anzeige
     const active = (k === 'r' && P.final > 0) || (k === 't' && P.beam) || (k === 'w' && P.shield);
     if (active) { ctx.strokeStyle = LIME; ctx.lineWidth = 2; ctx.strokeRect(x - 1, y - 1, sw + 2, sw + 2); }
-    drawText(ctx, k === 'lmb' ? 'LMB' : k.toUpperCase(), x + sw / 2, y + sw - 3, LIME, 1, 'c');
+    drawText(ctx, keyLabel(k), x + sw / 2, y + sw - 3, LIME, 1, 'c');
   });
   // Blitzkette-Zähler am Linksklick
   const nxt = SKILLS.lmb.chainEvery - (P.shotCount % SKILLS.lmb.chainEvery);

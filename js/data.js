@@ -3,7 +3,7 @@
 //  Alien Survivors – ALLE Spielwerte (Balance) stehen hier.
 // =====================================================================
 
-const GAME_VERSION = '0.3.0';
+const GAME_VERSION = '0.4.0';
 const SAVE_KEY = 'alien-survivors-save';
 
 const RUN_LENGTH = 900;          // Sekunden bis der Endboss kommt (15:00)
@@ -45,15 +45,15 @@ const SKILLS = {
 const FINAL_SCALE = 2;   // so viel größer wird Kynox in der Finalform
 const SKILL_ORDER = ['lmb', 'q', 'w', 'e', 'r', 't'];
 
-// Zu Beginn hat Kynox nur den Linksklick. Ab diesem Level tauchen beim Level-Up
-// Karten zum Freischalten der Fähigkeiten auf (vorher nur Werte-Verbesserungen).
-const UNLOCK_LEVEL = 5;
+// Zu Beginn hat Kynox nur den Linksklick. Bei diesen Levels wählt man statt Werte-Karten eine neue Fähigkeit:
+// Level 5: eine aus Q/W/E, Level 10: eine der zwei übrigen, Level 15: die letzte, Level 20: R, Level 25: T.
+const UNLOCK_PLAN = { 5: ['q', 'w', 'e'], 10: ['q', 'w', 'e'], 15: ['q', 'w', 'e'], 20: ['r'], 25: ['t'] };
 const UNLOCKS = [
-  { id: 'u_q', unlock: 'q', name: 'Black Hole', desc: 'Neue Fähigkeit (Q): zieht Gegner an, Dauerschaden', max: 1, icon: 'q' },
-  { id: 'u_w', unlock: 'w', name: 'Schleimschild', desc: 'Neue Fähigkeit (W): Schild, Rest spritzt auf Gegner', max: 1, icon: 'w' },
-  { id: 'u_e', unlock: 'e', name: 'Alien-Tentakel', desc: 'Neue Fähigkeit (E): spuckt ansteckendes Gift', max: 1, icon: 'e' },
-  { id: 'u_r', unlock: 'r', name: 'Finalform', desc: 'Neue Fähigkeit (R): jeder Schuss wird Blitzkette', max: 1, icon: 'r' },
-  { id: 'u_t', unlock: 't', name: 'Schleimstrahl', desc: 'Neue Fähigkeit (T): großer Strahl, langsam laufen', max: 1, icon: 't' },
+  { id: 'u_q', unlock: 'q', name: 'Black Hole', desc: 'Zieht Gegner an, Dauerschaden', max: 1, icon: 'q' },
+  { id: 'u_w', unlock: 'w', name: 'Schleimschild', desc: 'Schild, Rest spritzt auf Gegner', max: 1, icon: 'w' },
+  { id: 'u_e', unlock: 'e', name: 'Alien-Tentakel', desc: 'Spuckt ansteckendes Gift', max: 1, icon: 'e' },
+  { id: 'u_r', unlock: 'r', name: 'Finalform', desc: 'Jeder Schuss wird Blitzkette', max: 1, icon: 'r' },
+  { id: 'u_t', unlock: 't', name: 'Schleimstrahl', desc: 'Großer Strahl, langsam laufen', max: 1, icon: 't' },
 ];
 for (const u of UNLOCKS) u.apply = (m, P) => { P.unlocked[u.unlock] = true; };
 
