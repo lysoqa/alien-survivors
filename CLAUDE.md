@@ -39,6 +39,8 @@ Der Nutzer vibecodet, spricht Deutsch und ist kein Profi. Kurz und verständlich
 Im Browser-Pane mit `node tools/server.js`. Szenarien per JavaScript: `startGame('kynox'); G.t = 290;` (kurz vor Boss). Unverwundbar: `damagePlayer = () => {}`. Nach Tests `localStorage.removeItem('alien-survivors-save')`.
 Der Nutzer testet das Spielgefühl selbst. Balance-Werte immer in `data.js` bündeln und sagen, wo sie stehen.
 
-## Soqa Launcher
-Eintrag in `C:/Users/lk24/Projekte/Soulgrind/src/games.default.json` (dort liegt nur der Launcher-Code), `local` zeigt auf diesen Ordner (gilt nur bei `npm start`). Für den installierten Launcher braucht es ein GitHub-Repo `lysoqa/alien-survivors` mit Release (Zip mit `index.html js`).
-Commits mit `339582153+lysoqa@users.noreply.github.com`, nie mit privater E-Mail.
+## Releases (Soqa Launcher)
+Repo `lysoqa/alien-survivors` (öffentlich). Seit Soqa Launcher 0.9.0 im Regal; der Launcher holt das Spiel aus dem neuesten Release (Eintrag in `C:/Users/lk24/Projekte/Soulgrind/src/games.default.json`, dort liegt nur der Launcher-Code).
+1. `GAME_VERSION` in `js/data.js` erhöhen, committen, pushen. Commits mit `339582153+lysoqa@users.noreply.github.com`, nie mit privater E-Mail.
+2. Zip: `C:\Windows\System32\tar.exe -a -cf AlienSurvivors-<version>.zip index.html js`
+3. `gh release create v<version> AlienSurvivors-<version>.zip --title "Alien Survivors <version>" --notes-file notes-<version>.md`. Patch Notes auf Deutsch, für Spieler.
