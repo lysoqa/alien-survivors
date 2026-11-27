@@ -3,7 +3,7 @@
 //  Alien Survivors – ALLE Spielwerte (Balance) stehen hier.
 // =====================================================================
 
-const GAME_VERSION = '0.4.0';
+const GAME_VERSION = '0.5.0';
 const SAVE_KEY = 'alien-survivors-save';
 
 const RUN_LENGTH = 900;          // Sekunden bis der Endboss kommt (15:00)
@@ -42,6 +42,13 @@ const SKILLS = {
   t: { name: 'Schleimstrahl', key: 'T', cd: 22, dur: 3, tick: 0.1, dmg: 10,
        width: 16, length: 290, moveMult: 0.4 },
 };
+// Dash (Leertaste): Abklingzeit in s, Strecke in Weltpixeln, Dauer in s (währenddessen unverwundbar)
+const DASH = { cd: 10, dist: 85, time: 0.16 };
+// So lange (s) sind die Level-Up-Karten gesperrt, damit man nicht aus Versehen draufklickt
+const LEVELUP_LOCK = 2;
+// Wie stark vergiftete Gegner grün eingefärbt werden (0 = gar nicht, 1 = komplett grün)
+const POISON_TINT = 0.35;
+
 const FINAL_SCALE = 2;   // so viel größer wird Kynox in der Finalform
 const SKILL_ORDER = ['lmb', 'q', 'w', 'e', 'r', 't'];
 

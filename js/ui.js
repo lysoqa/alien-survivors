@@ -65,8 +65,9 @@ function drawTitle(ctx, dt) {
   button(ctx, bx, 212, 140, 22, 'STEUERUNG', () => { SCREEN = 'help'; });
   button(ctx, bx, 240, 68, 22, SND.muted ? 'TON AUS' : 'TON AN', () => { SND.toggle(); SAVE.muted = SND.muted; saveGame(); });
   button(ctx, bx + 72, 240, 68, 22, MUSIC.on ? 'MUSIK AN' : 'MUSIK AUS', () => { MUSIC.toggle(); SAVE.music = MUSIC.on; saveGame(); });
-  drawText(ctx, 'GOLD: ' + SAVE.gold, W / 2, 274, '#ffd84a', 1, 'c');
-  if (SAVE.stats.runs) drawText(ctx, 'BESTZEIT ' + fmtTime(SAVE.stats.bestTime) + ' · SIEGE ' + SAVE.stats.wins, W / 2, 286, '#c0a8e0', 1, 'c');
+  button(ctx, bx, 268, 140, 22, SAVE.autofire ? 'AUTOSCHUSS: AN' : 'AUTOSCHUSS: AUS', toggleAutofire, { col: SAVE.autofire ? LIME : '#ffffff' });
+  drawText(ctx, 'GOLD: ' + SAVE.gold, W / 2, 300, '#ffd84a', 1, 'c');
+  if (SAVE.stats.runs) drawText(ctx, 'BESTZEIT ' + fmtTime(SAVE.stats.bestTime) + ' · SIEGE ' + SAVE.stats.wins, W / 2, 312, '#c0a8e0', 1, 'c');
   drawText(ctx, 'V' + GAME_VERSION, W - 6, H - 10, '#6a4a8a', 1, 'r');
 }
 
@@ -128,6 +129,7 @@ function drawLabor(ctx, dt) {
   button(ctx, W / 2 - 70, H - 32, 140, 22, 'ZURÜCK', () => { SCREEN = 'title'; });
 }
 
+function toggleAutofire() { SAVE.autofire = !SAVE.autofire; saveGame(); }
 function toggleControls() { SAVE.controls = SAVE.controls === 'wasd' ? 'mouse' : 'wasd'; saveGame(); }
 
 function drawHelp(ctx, dt) {
@@ -138,16 +140,17 @@ function drawHelp(ctx, dt) {
   const rows = [
     wasd ? ['WASD / PFEILTASTEN', 'Laufen'] : ['RECHTSKLICK (HALTEN)', 'Laufen (zum Mauszeiger)'],
     wasd ? ['RECHTSKLICK (HALTEN)', 'Laufen (zum Mauszeiger)'] : ['PFEILTASTEN', 'Laufen'],
-    ['LINKSKLICK (HALTEN)', 'Schleimschuss zum Mauszeiger'],
+    ['LINKSKLICK (HALTEN)', 'Schleimschuss (oder Autoschuss im Menü)'],
+    ['LEERTASTE', 'Dash (' + DASH.cd + ' s Abklingzeit)'],
     wasd ? ['1 2 3 4 5', 'Fähigkeiten (zielen mit der Maus)'] : ['Q W E R T', 'Fähigkeiten (zielen mit der Maus)'],
     ['1 2 3', 'Karte beim Level-Up wählen'],
     ['ESC', 'Pause'],
     ['M / N', 'Ton an/aus / Musik an/aus'],
   ];
   rows.forEach(([a, b], i) => { drawText(ctx, a, 90, 58 + i * 18, LIME, 1); drawText(ctx, b, 270, 58 + i * 18, '#ffffff', 1); });
-  button(ctx, W / 2 - 110, 188, 220, 20, wasd ? 'MODUS: WASD + 1-5' : 'MODUS: MAUS + QWERT', toggleControls);
+  button(ctx, W / 2 - 110, 204, 220, 20, wasd ? 'MODUS: WASD + 1-5' : 'MODUS: MAUS + QWERT', toggleControls);
   const tips = wrapText('Zu Beginn hast du nur den Linksklick. Bei Level 5, 10 und 15 wählst du nacheinander Black Hole, Schleimschild oder Tentakel, bei Level 20 kommt die Finalform, bei Level 25 der Schleimstrahl. Jede Minute kommt eine Welle, bei 5:00 und 10:00 ein Boss, bei 15:00 der Endboss. Gold kauft im Labor dauerhafte Verbesserungen.', W - 180, 1);
-  tips.forEach((l, i) => drawText(ctx, l, W / 2, 216 + i * 11, '#c0a8e0', 1, 'c'));
+  tips.forEach((l, i) => drawText(ctx, l, W / 2, 232 + i * 11, '#c0a8e0', 1, 'c'));
   button(ctx, W / 2 - 70, H - 36, 140, 22, 'ZURÜCK', () => { SCREEN = 'title'; });
 }
 
@@ -158,9 +161,10 @@ function drawChoice(ctx) {
   ctx.fillStyle = 'rgba(14,4,24,0.7)'; ctx.fillRect(0, 0, W, H);
   drawText(ctx, G.choiceTitle, W / 2, 34, G.choiceTitle === 'LEVEL UP!' ? LIME : '#ffd84a', 4, 'c');
   const n = G.choices.length, cw = 160, chh = 190, gap = 18, x0 = W / 2 - (cw * n + gap * (n - 1)) / 2, y = 90;
+  const locked = G.choiceT > 0;
   G.choices.forEach((u, i) => {
     const x = x0 + i * (cw + gap);
-    const hov = INPUT.mx >= x && INPUT.mx < x + cw && INPUT.my >= y && INPUT.my < y + chh;
+    const hov = !locked && INPUT.mx >= x && INPUT.mx < x + cw && INPUT.my >= y && INPUT.my < y + chh;
     drawPanel(ctx, x, y + (hov ? -3 : 0), cw, chh, { edge: hov ? LIME : '#7b3fb8', drips: hov });
     const yy = y + (hov ? -3 : 0);
     ctx.fillStyle = DARK; ctx.fillRect(x + cw / 2 - 24, yy + 16, 48, 48);
@@ -173,8 +177,14 @@ function drawChoice(ctx) {
     }
     wrapText(u.desc, cw - 20, 1).forEach((l, j) => drawText(ctx, l, x + cw / 2, yy + 118 + j * 11, '#ffffff', 1, 'c'));
     drawText(ctx, String(i + 1), x + cw / 2, yy + chh - 16, '#6a4a8a', 1, 'c');
-    BUTTONS.push({ x, y, w: cw, h: chh, onClick: () => chooseUpgrade(i) });
+    if (!locked) BUTTONS.push({ x, y, w: cw, h: chh, onClick: () => chooseUpgrade(i) });
   });
+  if (locked) {
+    ctx.fillStyle = 'rgba(14,4,24,0.55)'; ctx.fillRect(x0 - 4, y - 6, cw * n + gap * (n - 1) + 8, chh + 12);
+    const bw = 200, f = G.choiceT / LEVELUP_LOCK;
+    ctx.fillStyle = DARK; ctx.fillRect(W / 2 - bw / 2 - 1, 73, bw + 2, 6);
+    ctx.fillStyle = LIME; ctx.fillRect(W / 2 - bw / 2, 74, Math.round(bw * f), 4);
+  }
 }
 
 function drawPause(ctx) {
@@ -185,11 +195,12 @@ function drawPause(ctx) {
   button(ctx, bx, 144, 160, 22, SND.muted ? 'TON: AUS' : 'TON: AN', () => { SND.toggle(); SAVE.muted = SND.muted; saveGame(); });
   button(ctx, bx, 172, 160, 22, MUSIC.on ? 'MUSIK: AN' : 'MUSIK: AUS', () => { MUSIC.toggle(); SAVE.music = MUSIC.on; saveGame(); });
   button(ctx, bx, 200, 160, 22, SAVE.controls === 'wasd' ? 'STEUERUNG: WASD' : 'STEUERUNG: MAUS', toggleControls);
-  button(ctx, bx, 228, 160, 22, 'AUFGEBEN', () => { endRun(false); });
+  button(ctx, bx, 228, 160, 22, SAVE.autofire ? 'AUTOSCHUSS: AN' : 'AUTOSCHUSS: AUS', toggleAutofire);
+  button(ctx, bx, 256, 160, 22, 'AUFGEBEN', () => { endRun(false); });
   // Übersicht der Verbesserungen
   const ups = Object.keys(G.up).map(id => [UPGRADES.find(u => u.id === id) || FALLBACK_UPGRADES.find(u => u.id === id), G.up[id]]).filter(a => a[0] && a[0].max < 99);
   ups.forEach(([u, lv], i) => {
-    const x = 20 + (i % 8) * 76, y = 262 + Math.floor(i / 8) * 30;
+    const x = 20 + (i % 8) * 76, y = 290 + Math.floor(i / 8) * 30;
     ctx.fillStyle = DARK; ctx.fillRect(x - 1, y - 1, 24, 24); ctx.drawImage(icon(u.icon), x, y);
     drawText(ctx, lv + '/' + u.max, x + 27, y + 8, LIME, 1);
   });

@@ -26,7 +26,7 @@ function newRun(heroId) {
   P = {
     x: 0, y: 0, r: hero.radius, hp: 0, maxHp: 0, face: 1, walkT: 0, moving: false,
     tx: null, ty: null, flash: 0, hurtT: 0, iframes: 0,
-    cds: { lmb: 0, q: 0, w: 0, e: 0, r: 0, t: 0 }, shotCount: 0, hand: 0, handT: 0,
+    cds: { lmb: 0, q: 0, w: 0, e: 0, r: 0, t: 0, dash: 0 }, dash: null, dirX: 1, dirY: 0, shotCount: 0, hand: 0, handT: 0,
     shield: null, final: 0, beam: null, aim: 0, unlocked: { lmb: true },
     mod: {
       dmg: 1, lmbDmg: 1, atkSpd: 1, cdr: 1 - (SAVE.meta.cdr || 0) * 0.04, chainJumps: 0, chainFactor: 0,
@@ -141,7 +141,7 @@ function dropGem(x, y, v) {
 }
 
 function damagePlayer(amount, srcX, srcY) {
-  if (G.state !== 'play' || P.iframes > 0 || G.won) return;
+  if (G.state !== 'play' || P.iframes > 0 || P.dash || G.won) return;
   amount = Math.max(1, amount - P.armor);
   if (P.shield) {
     const ab = Math.min(P.shield.amt, amount);
@@ -282,6 +282,19 @@ function keyLabel(k) {
   if (k === 'lmb') return 'LMB';
   return SAVE.controls === 'wasd' ? String(SKILL_ORDER.indexOf(k)) : k.toUpperCase();
 }
+function doDash() {
+  if (G.state !== 'play' || P.beam || P.dash || P.cds.dash > 0) return;
+  let dx = P.dirX, dy = P.dirY;
+  if (!P.moving) { // im Stehen: Richtung Mauszeiger (steht er auf Kynox: Blickrichtung)
+    const mw = mouseWorld(); dx = mw.x - P.x; dy = mw.y - (P.y - 9); const d = Math.hypot(dx, dy);
+    if (d < 4) { dx = P.face; dy = 0; } else { dx /= d; dy /= d; }
+  }
+  P.dash = { t: DASH.time, vx: dx * DASH.dist / DASH.time, vy: dy * DASH.dist / DASH.time };
+  P.tx = null; P.cds.dash = DASH.cd;
+  if (Math.abs(dx) > 0.1) P.face = dx > 0 ? 1 : -1;
+  burst(P.x, P.y - 8, 10, LIME, 70, 0.35, 2);
+  SND.play('dash');
+}
 function skillLocked(k) {
   if (!P.unlocked[k]) return true;
   if (P.beam) return true;
@@ -409,11 +422,18 @@ function updatePlayer(dt) {
   P.moving = len > 0;
   if (len > 0) {
     P.x += dx / len * spd * dt; P.y += dy / len * spd * dt; P.walkT += dt;
-    if (!INPUT.ldown && !P.beam) P.face = dx > 0 ? 1 : dx < 0 ? -1 : P.face;
+    P.dirX = dx / len; P.dirY = dy / len;
+    if (!INPUT.ldown && !SAVE.autofire && !P.beam) P.face = dx > 0 ? 1 : dx < 0 ? -1 : P.face;
+  }
+  // Dash
+  if (P.dash) {
+    P.x += P.dash.vx * dt; P.y += P.dash.vy * dt; P.dash.t -= dt;
+    G.parts.push({ x: P.x + rnd(-4, 4), y: P.y - rnd(2, 16), vx: -P.dash.vx * 0.1, vy: -P.dash.vy * 0.1, t: 0.3, max: 0.3, col: Math.random() < 0.5 ? LIME : '#9a5ad0', size: 2, grav: 0 });
+    if (P.dash.t <= 0) P.dash = null;
   }
 
-  // Angriff (Linksklick halten)
-  if (INPUT.ldown && !P.beam && P.cds.lmb <= 0) fireLmb();
+  // Angriff (Linksklick halten oder Autoschuss)
+  if ((INPUT.ldown || SAVE.autofire) && !P.beam && P.cds.lmb <= 0) fireLmb();
 
   // Schild
   if (P.shield) { P.shield.t -= dt; if (P.shield.t <= 0) shieldExpire(); }
@@ -683,6 +703,7 @@ function checkLevelUp() {
 }
 function openChoice(title) {
   G.state = 'choice'; G.choiceTitle = title;
+  G.choiceT = G.chainChoice ? 0 : LEVELUP_LOCK; // kurz sperren, damit man nicht aus Versehen klickt
   // Werte-Karten + Karten für bereits freigeschaltete Fähigkeiten
   const pool = UPGRADES.filter(u => (G.up[u.id] || 0) < u.max && (!u.skill || P.unlocked[u.skill])
     && (u.id !== 'cdr' || Object.keys(P.unlocked).length > 1));
@@ -700,7 +721,7 @@ function openChoice(title) {
   SND.play('level');
 }
 function chooseUpgrade(i) {
-  const u = G.choices && G.choices[i]; if (!u) return;
+  const u = G.choices && G.choices[i]; if (!u || G.choiceT > 0) return;
   G.up[u.id] = (G.up[u.id] || 0) + 1;
   u.apply(P.mod, P);
   recalcStats();
@@ -708,7 +729,7 @@ function chooseUpgrade(i) {
   G.choices = null; G.state = 'play';
   SND.play('click');
   ring(P.x, P.y - 8, 50, LIME, 0.4);
-  checkLevelUp();
+  G.chainChoice = true; checkLevelUp(); G.chainChoice = false;
 }
 
 // ---------------------------------------------------------------------

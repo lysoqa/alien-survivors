@@ -503,6 +503,11 @@ function icon(id) {
       R(LIME2, 9, 2, 4, 12); R(LIME, 10, 3, 2, 10); R('#7b3fb8', 5, 14, 12, 2); R('#4a1f78', 9, 16, 4, 4);
       break;
     case 'gold': x.drawImage(SPR.coin, 0, 0, 5, 5, 4, 4, 14, 14); break;
+    case 'dash':
+      R('#4a1f78', 2, 6, 7, 2); R('#4a1f78', 1, 11, 8, 2); R('#4a1f78', 3, 16, 6, 2);
+      for (let j = 0; j < 7; j++) { R(LIME2, 10 + j, 4 + j, 3, 1); R(LIME2, 10 + j, 18 - j, 3, 1); }
+      R(LIME, 16, 10, 4, 2); R(PAL.e, 18, 10, 1, 1);
+      break;
     default: R('#7b3fb8', 6, 6, 10, 10);
   }
   ICONS[id] = c;

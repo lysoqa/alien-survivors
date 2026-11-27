@@ -7,7 +7,7 @@ const INPUT = { mx: W / 2, my: H / 2, ldown: false, rdown: false, keys: new Set(
 //  Spielstand
 // ---------------------------------------------------------------------
 let SAVE = null;
-function defaultSave() { return { gold: 0, meta: {}, muted: false, controls: 'mouse', stats: { runs: 0, wins: 0, kills: 0, bestTime: 0, bestLevel: 0 } }; }
+function defaultSave() { return { gold: 0, meta: {}, muted: false, controls: 'mouse', autofire: false, stats: { runs: 0, wins: 0, kills: 0, bestTime: 0, bestLevel: 0 } }; }
 function loadGame() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); SAVE = Object.assign(defaultSave(), s || {}); SAVE.stats = Object.assign(defaultSave().stats, SAVE.stats); }
   catch (e) { SAVE = defaultSave(); }
@@ -66,6 +66,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (G.state === 'play') G.state = 'pause'; else if (G.state === 'pause') G.state = 'play'; return; }
   if (G.state === 'choice') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n !== undefined) chooseUpgrade(n); return; }
   if (G.state !== 'play') return;
+  if (e.code === 'Space') { doDash(); return; }
   const map = SAVE.controls === 'wasd'
     ? { Digit1: 'q', Digit2: 'w', Digit3: 'e', Digit4: 'r', Digit5: 't', Numpad1: 'q', Numpad2: 'w', Numpad3: 'e', Numpad4: 'r', Numpad5: 't' }
     : { KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyT: 't' };
@@ -85,7 +86,7 @@ function frame(now) {
   if (SCREEN === 'game' && G) {
     update(dt);
     render(ctx);
-    if (G.state === 'choice') drawChoice(ctx);
+    if (G.state === 'choice') { if (G.choiceT > 0) G.choiceT -= dt; drawChoice(ctx); }
     else if (G.state === 'pause') drawPause(ctx);
     else if (G.state === 'over') drawOver(ctx);
   } else if (SCREEN === 'hero') drawHeroSelect(ctx, dt);

@@ -211,8 +211,9 @@ function drawEnemy(ctx, e) {
   }
   drawSprite(ctx, frames, frame, e.x, e.y, e.face, sc, e.flash > 0, bob);
   if (e.poison) {
-    ctx.globalAlpha = 0.35; ctx.fillStyle = LIME2;
-    ctx.fillRect(Math.round(e.x - frames[0].w * sc / 2), Math.round(e.y - frames[0].h * sc), Math.round(frames[0].w * sc), Math.round(frames[0].h * sc));
+    const f = frames[frame % frames.length], fw = f.w * sc, fh = f.h * sc;
+    ctx.globalAlpha = POISON_TINT;
+    ctx.drawImage(e.face < 0 ? f.gl : f.gr, Math.round(e.x - fw / 2), Math.round(e.y - fh + bob), Math.round(fw), Math.round(fh));
     ctx.globalAlpha = 1;
     ctx.drawImage(SPR.skull, Math.round(e.x - 2), Math.round(e.y - frames[0].h * sc - 8 + Math.sin(G.t * 5) * 1));
   }
@@ -389,6 +390,17 @@ function drawHUD(ctx) {
     if (active) { ctx.strokeStyle = LIME; ctx.lineWidth = 2; ctx.strokeRect(x - 1, y - 1, sw + 2, sw + 2); }
     drawText(ctx, keyLabel(k), x + sw / 2, y + sw - 3, LIME, 1, 'c');
   });
+  // Dash (Leertaste)
+  {
+    const dx = x0 + tw + 14, dy = y0 + 5, ds = 22;
+    drawPanel(ctx, dx - 3, dy - 3, ds + 6, ds + 6, { corners: false });
+    ctx.drawImage(icon('dash'), dx, dy);
+    if (P.cds.dash > 0) {
+      ctx.fillStyle = 'rgba(10,2,20,0.72)'; ctx.fillRect(dx, dy, ds, Math.round(ds * P.cds.dash / DASH.cd));
+      drawText(ctx, String(Math.ceil(P.cds.dash)), dx + ds / 2, dy + 8, '#ffffff', 1, 'c');
+    }
+    drawText(ctx, 'LEER', dx + ds / 2, dy + ds + 5, LIME, 1, 'c');
+  }
   // Blitzkette-Zähler am Linksklick
   const nxt = SKILLS.lmb.chainEvery - (P.shotCount % SKILLS.lmb.chainEvery);
   for (let i = 0; i < SKILLS.lmb.chainEvery - 1; i++) {

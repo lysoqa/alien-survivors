@@ -55,6 +55,7 @@ const SND = (() => {
       case 'pick': tone(880, 0.08, 'square', 0.08); tone(1320, 0.1, 'square', 0.06, 0, 0.06); break;
       case 'boss': tone(70, 1.2, 'sawtooth', 0.2, -30); noise(1, 0.1, 200); break;
       case 'wave': tone(300, 0.3, 'square', 0.08, 200); tone(450, 0.3, 'square', 0.06, 200, 0.12); break;
+      case 'dash': noise(0.15, 0.12, 2500); tone(300, 0.12, 'sine', 0.08, 500); break;
       case 'click': tone(660, 0.05, 'square', 0.06); break;
       case 'win': [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'square', 0.08, 0, i * 0.12)); break;
       case 'lose': [392, 330, 262, 196].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, 0, i * 0.18)); break;

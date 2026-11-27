@@ -20,6 +20,8 @@ Der Nutzer vibecodet, spricht Deutsch und ist kein Profi. Kurz und verständlich
 - Kynox startet nur mit Linksklick. Freischalten nach `UNLOCK_PLAN` (data.js): Level 5 eine aus Q/W/E, Level 10 eine der zwei übrigen, Level 15 die letzte, Level 20 R, Level 25 T. Sonst Werte-Karten (plus Verbesserungen für schon freigeschaltete Fähigkeiten).
 - R ist bewusst schwach: jeder Linksklick wird zur Blitzkette (nicht schneller als normal), lange Abklingzeit.
 - Steuerung: Modus Maus (Rechtsklick/Pfeiltasten laufen, Q W E R T) oder WASD (WASD laufen, Fähigkeiten auf 1-5). Umschalten unter Steuerung oder in der Pause, gespeichert als `SAVE.controls`.
+- Leertaste = Dash (`DASH` in data.js, 10 s Abklingzeit, kurz unverwundbar). Autoschuss im Titelmenü/Pause (`SAVE.autofire`).
+- Level-Up-Karten sind beim Öffnen `LEVELUP_LOCK` s gesperrt (nicht aus Versehen klicken). Vergiftete Gegner werden nur grün eingefärbt (`POISON_TINT`), kein Kasten.
 - Testmodus: `index.html#boss` startet kurz vor dem ersten Boss, unverwundbar.
 
 ## Technik
