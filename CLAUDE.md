@@ -29,7 +29,8 @@ Der Nutzer vibecodet, spricht Deutsch und ist kein Profi. Kurz und verständlich
 |---|---|
 | `js/data.js` | **Alle Werte**: Held, Fähigkeiten, Level-Up-Karten, Labor, Gegner, Wellen, Bosse, Erfahrung |
 | `js/gfx.js` | Farben, Sprite-Karten, Pixel-Schrift, Boden, Rahmen, Symbole |
-| `js/sound.js` | Töne |
+| `js/music.js` | Musik (Alien-Synthwave im Code erzeugt): Stücke `menu`, `game`, `boss`, Lautstärke `MUSIC_VOLUME` |
+| `js/sound.js` | Töne (Ton aus = auch Musik aus) |
 | `js/game.js` | Logik: Lauf, Fähigkeiten, Gegner-KI, Bosse, Geschosse, Beute, Level-Up, Ende |
 | `js/render.js` | Welt, Effekte und HUD zeichnen |
 | `js/ui.js` | Menüs, Level-Up-Karten, Pause, Spielende |

@@ -3,7 +3,7 @@
 //  Alien Survivors – ALLE Spielwerte (Balance) stehen hier.
 // =====================================================================
 
-const GAME_VERSION = '0.1.0';
+const GAME_VERSION = '0.2.0';
 const SAVE_KEY = 'alien-survivors-save';
 
 const RUN_LENGTH = 900;          // Sekunden bis der Endboss kommt (15:00)

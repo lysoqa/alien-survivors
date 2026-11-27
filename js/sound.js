@@ -7,7 +7,8 @@ const SND = (() => {
     if (ac) return;
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = 0.35; master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = muted ? 0 : 0.35; master.connect(ac.destination);
+      MUSIC.init(ac, master);
     } catch (e) { ac = null; }
   }
   function tone(f, dur, type = 'square', vol = 0.2, slide = 0, delay = 0) {
@@ -61,8 +62,8 @@ const SND = (() => {
   }
   return {
     init, play,
-    toggle() { muted = !muted; return muted; },
+    toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.35; return muted; },
     get muted() { return muted; },
-    set muted(v) { muted = !!v; },
+    set muted(v) { muted = !!v; if (master) master.gain.value = muted ? 0 : 0.35; },
   };
 })();

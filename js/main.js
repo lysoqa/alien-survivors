@@ -12,6 +12,7 @@ function loadGame() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); SAVE = Object.assign(defaultSave(), s || {}); SAVE.stats = Object.assign(defaultSave().stats, SAVE.stats); }
   catch (e) { SAVE = defaultSave(); }
   SND.muted = SAVE.muted;
+  MUSIC.on = SAVE.music !== false;
 }
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* egal */ } }
 
@@ -60,6 +61,7 @@ window.addEventListener('keydown', e => {
   INPUT.keys.add(e.code);
   if (e.repeat) return;
   if (e.code === 'KeyM') { SND.toggle(); SAVE.muted = SND.muted; saveGame(); }
+  if (e.code === 'KeyN') { MUSIC.toggle(); SAVE.music = MUSIC.on; saveGame(); }
   if (SCREEN !== 'game') { if (e.code === 'Escape' && SCREEN !== 'title') SCREEN = 'title'; return; }
   if (e.code === 'Escape') { if (G.state === 'play') G.state = 'pause'; else if (G.state === 'pause') G.state = 'play'; return; }
   if (G.state === 'choice') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n !== undefined) chooseUpgrade(n); return; }
@@ -88,6 +90,10 @@ function frame(now) {
   else if (SCREEN === 'labor') drawLabor(ctx, dt);
   else if (SCREEN === 'help') drawHelp(ctx, dt);
   else { SCREEN = 'title'; drawTitle(ctx, dt); }
+  // passende Musik
+  let song = 'menu';
+  if (SCREEN === 'game' && G) song = G.state === 'over' ? null : (G.boss && !G.boss.dead) ? 'boss' : 'game';
+  MUSIC.play(song, !!(G && SCREEN === 'game' && (G.state === 'pause' || G.state === 'choice')));
   // Mauszeiger in Menüs
   if (!(SCREEN === 'game' && G && G.state === 'play')) {
     const x = Math.round(INPUT.mx), y = Math.round(INPUT.my);

@@ -63,7 +63,8 @@ function drawTitle(ctx, dt) {
   button(ctx, bx, 150, 140, 26, 'SPIELEN', () => { SCREEN = 'hero'; }, { s: 2 });
   button(ctx, bx, 184, 140, 22, 'LABOR', () => { SCREEN = 'labor'; });
   button(ctx, bx, 212, 140, 22, 'STEUERUNG', () => { SCREEN = 'help'; });
-  button(ctx, bx, 240, 140, 22, SND.muted ? 'TON: AUS' : 'TON: AN', () => { SND.toggle(); SAVE.muted = SND.muted; saveGame(); });
+  button(ctx, bx, 240, 68, 22, SND.muted ? 'TON AUS' : 'TON AN', () => { SND.toggle(); SAVE.muted = SND.muted; saveGame(); });
+  button(ctx, bx + 72, 240, 68, 22, MUSIC.on ? 'MUSIK AN' : 'MUSIK AUS', () => { MUSIC.toggle(); SAVE.music = MUSIC.on; saveGame(); });
   drawText(ctx, 'GOLD: ' + SAVE.gold, W / 2, 274, '#ffd84a', 1, 'c');
   if (SAVE.stats.runs) drawText(ctx, 'BESTZEIT ' + fmtTime(SAVE.stats.bestTime) + ' · SIEGE ' + SAVE.stats.wins, W / 2, 286, '#c0a8e0', 1, 'c');
   drawText(ctx, 'V' + GAME_VERSION, W - 6, H - 10, '#6a4a8a', 1, 'r');
@@ -136,7 +137,7 @@ function drawHelp(ctx, dt) {
     ['Q W E R T', 'Fähigkeiten (zielen mit der Maus)'],
     ['1 2 3', 'Karte beim Level-Up wählen'],
     ['ESC', 'Pause'],
-    ['M', 'Ton an/aus'],
+    ['M / N', 'Ton an/aus / Musik an/aus'],
   ];
   rows.forEach(([a, b], i) => { drawText(ctx, a, 90, 66 + i * 20, LIME, 1); drawText(ctx, b, 270, 66 + i * 20, '#ffffff', 1); });
   const tips = wrapText('Sammle grüne Kristalle für Level-Ups. Jede Minute kommt eine Welle, bei 5:00 und 10:00 ein Boss, bei 15:00 der Endboss. Gold kauft im Labor dauerhafte Verbesserungen.', W - 180, 1);
@@ -176,11 +177,12 @@ function drawPause(ctx) {
   const bx = W / 2 - 80;
   button(ctx, bx, 110, 160, 26, 'WEITER', () => { G.state = 'play'; }, { s: 2 });
   button(ctx, bx, 144, 160, 22, SND.muted ? 'TON: AUS' : 'TON: AN', () => { SND.toggle(); SAVE.muted = SND.muted; saveGame(); });
-  button(ctx, bx, 172, 160, 22, 'AUFGEBEN', () => { endRun(false); });
+  button(ctx, bx, 172, 160, 22, MUSIC.on ? 'MUSIK: AN' : 'MUSIK: AUS', () => { MUSIC.toggle(); SAVE.music = MUSIC.on; saveGame(); });
+  button(ctx, bx, 200, 160, 22, 'AUFGEBEN', () => { endRun(false); });
   // Übersicht der Verbesserungen
   const ups = Object.keys(G.up).map(id => [UPGRADES.find(u => u.id === id) || FALLBACK_UPGRADES.find(u => u.id === id), G.up[id]]).filter(a => a[0] && a[0].max < 99);
   ups.forEach(([u, lv], i) => {
-    const x = 20 + (i % 8) * 76, y = 220 + Math.floor(i / 8) * 40;
+    const x = 20 + (i % 8) * 76, y = 236 + Math.floor(i / 8) * 34;
     ctx.fillStyle = DARK; ctx.fillRect(x - 1, y - 1, 24, 24); ctx.drawImage(icon(u.icon), x, y);
     drawText(ctx, lv + '/' + u.max, x + 27, y + 8, LIME, 1);
   });
