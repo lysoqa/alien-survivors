@@ -3,7 +3,7 @@
 //  Alien Survivors – ALLE Spielwerte (Balance) stehen hier.
 // =====================================================================
 
-const GAME_VERSION = '0.2.0';
+const GAME_VERSION = '0.3.0';
 const SAVE_KEY = 'alien-survivors-save';
 
 const RUN_LENGTH = 900;          // Sekunden bis der Endboss kommt (15:00)
@@ -36,15 +36,26 @@ const SKILLS = {
   e: { name: 'Alien-Tentakel', key: 'E', cd: 18, dur: 12, rate: 0.9, range: 175,
        spitDmg: 9, spitSpeed: 230, poisonDps: 7, poisonDur: 4,
        spreadRadius: 44, spreadEvery: 0.8, offset: 28 },
-  // R: Finalform. Keine Fähigkeiten, sehr schneller Angriff, jeder Angriff trifft 8 Gegner.
-  r: { name: 'Finalform', key: 'R', cd: 70, dur: 10, rate: 0.13, targets: 8,
-       dmgMult: 1.7, range: 240, speedMult: 1.1 },
+  // R: Finalform. Keine anderen Fähigkeiten, jeder Linksklick wird zur Blitzkette (rate = Zeit zwischen zwei Ketten).
+  r: { name: 'Finalform', key: 'R', cd: 110, dur: 8, rate: 0.55, speedMult: 1.1 },
   // T: Schleimstrahl. Langsam laufen, sonst nichts benutzen, großer Schaden.
   t: { name: 'Schleimstrahl', key: 'T', cd: 22, dur: 3, tick: 0.1, dmg: 10,
        width: 16, length: 290, moveMult: 0.4 },
 };
 const FINAL_SCALE = 2;   // so viel größer wird Kynox in der Finalform
 const SKILL_ORDER = ['lmb', 'q', 'w', 'e', 'r', 't'];
+
+// Zu Beginn hat Kynox nur den Linksklick. Ab diesem Level tauchen beim Level-Up
+// Karten zum Freischalten der Fähigkeiten auf (vorher nur Werte-Verbesserungen).
+const UNLOCK_LEVEL = 5;
+const UNLOCKS = [
+  { id: 'u_q', unlock: 'q', name: 'Black Hole', desc: 'Neue Fähigkeit (Q): zieht Gegner an, Dauerschaden', max: 1, icon: 'q' },
+  { id: 'u_w', unlock: 'w', name: 'Schleimschild', desc: 'Neue Fähigkeit (W): Schild, Rest spritzt auf Gegner', max: 1, icon: 'w' },
+  { id: 'u_e', unlock: 'e', name: 'Alien-Tentakel', desc: 'Neue Fähigkeit (E): spuckt ansteckendes Gift', max: 1, icon: 'e' },
+  { id: 'u_r', unlock: 'r', name: 'Finalform', desc: 'Neue Fähigkeit (R): jeder Schuss wird Blitzkette', max: 1, icon: 'r' },
+  { id: 'u_t', unlock: 't', name: 'Schleimstrahl', desc: 'Neue Fähigkeit (T): großer Strahl, langsam laufen', max: 1, icon: 't' },
+];
+for (const u of UNLOCKS) u.apply = (m, P) => { P.unlocked[u.unlock] = true; };
 
 // ---------------------------------------------------------------------
 //  Level-Up-Auswahl (pro Level 3 zufällige Karten)
@@ -53,13 +64,13 @@ const UPGRADES = [
   { id: 'lmbdmg', name: 'Ätzschleim', desc: 'Schleimschuss +25% Schaden', max: 5, icon: 'lmb', apply: m => { m.lmbDmg += 0.25; } },
   { id: 'atkspd', name: 'Flinke Klauen', desc: 'Linksklick 12% schneller', max: 5, icon: 'claw', apply: m => { m.atkSpd *= 0.88; } },
   { id: 'chain', name: 'Blitzschleim', desc: 'Kette springt +1 mal, +10% Kettenschaden', max: 4, icon: 'chain', apply: m => { m.chainJumps++; m.chainFactor += 0.1; } },
-  { id: 'bh', name: 'Ereignishorizont', desc: 'Black Hole +20% Größe und +0,5 s', max: 4, icon: 'q', apply: m => { m.bhRadius += 0.2; m.bhDur += 0.5; } },
-  { id: 'bhdmg', name: 'Singularität', desc: 'Black Hole +35% Schaden, stärkerer Sog', max: 4, icon: 'q', apply: m => { m.bhDmg += 0.35; m.bhPull += 0.25; } },
-  { id: 'shield', name: 'Dicker Schleim', desc: 'Schild +30% und +4 Spritzer', max: 4, icon: 'w', apply: m => { m.shield += 0.3; m.splashes += 4; } },
-  { id: 'tent', name: 'Tentakelbrut', desc: 'Tentakel spuckt 15% schneller, Gift +25%', max: 4, icon: 'e', apply: m => { m.tentRate *= 0.85; m.poison += 0.25; } },
-  { id: 'tent2', name: 'Zweites Tentakel', desc: 'E lässt zwei Tentakel wachsen', max: 1, icon: 'e', apply: m => { m.tentCount = 2; } },
-  { id: 'final', name: 'Urform', desc: 'Finalform +2 s, lädt 8 s schneller', max: 3, icon: 'r', apply: m => { m.finalDur += 2; m.finalCd += 8; } },
-  { id: 'beam', name: 'Hochdruckstrahl', desc: 'Schleimstrahl +25% Schaden, +0,5 s', max: 4, icon: 't', apply: m => { m.beamDmg += 0.25; m.beamDur += 0.5; } },
+  { id: 'bh', skill: 'q', name: 'Ereignishorizont', desc: 'Black Hole +20% Größe und +0,5 s', max: 4, icon: 'q', apply: m => { m.bhRadius += 0.2; m.bhDur += 0.5; } },
+  { id: 'bhdmg', skill: 'q', name: 'Singularität', desc: 'Black Hole +35% Schaden, stärkerer Sog', max: 4, icon: 'q', apply: m => { m.bhDmg += 0.35; m.bhPull += 0.25; } },
+  { id: 'shield', skill: 'w', name: 'Dicker Schleim', desc: 'Schild +30% und +4 Spritzer', max: 4, icon: 'w', apply: m => { m.shield += 0.3; m.splashes += 4; } },
+  { id: 'tent', skill: 'e', name: 'Tentakelbrut', desc: 'Tentakel spuckt 15% schneller, Gift +25%', max: 4, icon: 'e', apply: m => { m.tentRate *= 0.85; m.poison += 0.25; } },
+  { id: 'tent2', skill: 'e', name: 'Zweites Tentakel', desc: 'E lässt zwei Tentakel wachsen', max: 1, icon: 'e', apply: m => { m.tentCount = 2; } },
+  { id: 'final', skill: 'r', name: 'Urform', desc: 'Finalform +2 s, lädt 8 s schneller', max: 3, icon: 'r', apply: m => { m.finalDur += 2; m.finalCd += 8; } },
+  { id: 'beam', skill: 't', name: 'Hochdruckstrahl', desc: 'Schleimstrahl +25% Schaden, +0,5 s', max: 4, icon: 't', apply: m => { m.beamDmg += 0.25; m.beamDur += 0.5; } },
   { id: 'hp', name: 'Zähe Haut', desc: '+20 maximales Leben', max: 5, icon: 'hp', apply: m => { m.maxHp += 20; } },
   { id: 'speed', name: 'Schleimspur', desc: '+8% Lauftempo', max: 4, icon: 'speed', apply: m => { m.speed += 0.08; } },
   { id: 'magnet', name: 'Anziehung', desc: '+35% Sammelradius', max: 3, icon: 'magnet', apply: m => { m.magnet += 0.35; } },
@@ -84,7 +95,7 @@ const META = [
   { id: 'magnet', name: 'Sammelradius', desc: '+15% Sammelradius', max: 3, cost: [40, 90, 160] },
   { id: 'xp', name: 'Schnelles Lernen', desc: '+8% Erfahrung', max: 5, cost: [60, 120, 200, 300, 450] },
   { id: 'gold', name: 'Goldnase', desc: '+15% Gold', max: 3, cost: [80, 180, 320] },
-  { id: 'revive', name: 'Zweites Leben', desc: 'Einmal pro Lauf mit halbem Leben aufstehen', max: 1, cost: [600] },
+  { id: 'cdr', name: 'Abklingzeit', desc: 'Fähigkeiten laden 4% schneller', max: 5, cost: [60, 120, 200, 320, 480] },
 ];
 
 // ---------------------------------------------------------------------

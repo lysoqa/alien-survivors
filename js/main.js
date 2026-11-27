@@ -107,4 +107,6 @@ initSprites();
 loadGame();
 resize();
 document.title = 'Alien Survivors ' + GAME_VERSION;
+// Testmodus: index.html#boss startet direkt kurz vor dem ersten Boss, unverwundbar
+if (location.hash === '#boss') { startGame('kynox'); G.t = 297; G.nextWave = 360; damagePlayer = () => {}; }
 requestAnimationFrame(frame);

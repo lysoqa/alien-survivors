@@ -21,15 +21,15 @@ function newRun(heroId) {
     holes: [], tents: [], chains: [], rings: [], splats: [], toasts: [],
     up: {}, pendingLevels: 0, chestPending: 0, choices: null, choiceTitle: '',
     state: 'play', bossIdx: 0, spawnAcc: 0, nextWave: WAVE_EVENT_EVERY,
-    boss: null, won: false, revives: SAVE.meta.revive ? 1 : 0, dmgDealt: 0,
+    boss: null, won: false, dmgDealt: 0,
   };
   P = {
     x: 0, y: 0, r: hero.radius, hp: 0, maxHp: 0, face: 1, walkT: 0, moving: false,
     tx: null, ty: null, flash: 0, hurtT: 0, iframes: 0,
     cds: { lmb: 0, q: 0, w: 0, e: 0, r: 0, t: 0 }, shotCount: 0, hand: 0, handT: 0,
-    shield: null, final: 0, beam: null, aim: 0,
+    shield: null, final: 0, beam: null, aim: 0, unlocked: { lmb: true },
     mod: {
-      dmg: 1, lmbDmg: 1, atkSpd: 1, cdr: 1, chainJumps: 0, chainFactor: 0,
+      dmg: 1, lmbDmg: 1, atkSpd: 1, cdr: 1 - (SAVE.meta.cdr || 0) * 0.04, chainJumps: 0, chainFactor: 0,
       bhRadius: 1, bhDur: 0, bhDmg: 1, bhPull: 1, shield: 1, splashes: 0,
       tentRate: 1, poison: 1, tentCount: 1, finalDur: 0, finalCd: 0,
       beamDmg: 1, beamDur: 0, maxHp: 0, speed: 1, magnet: 1, regen: 0, armor: 0,
@@ -158,12 +158,7 @@ function damagePlayer(amount, srcX, srcY) {
   SND.play('hurt');
   cam.shake = Math.max(cam.shake, 0.15);
   if (P.hp <= 0) {
-    if (G.revives > 0) {
-      G.revives--; P.hp = P.maxHp * 0.5; P.iframes = 2;
-      toast('ZWEITES LEBEN!', LIME);
-      ring(P.x, P.y, 120, LIME, 0.6);
-      forNear(P.x, P.y, 120, e => { if (!e.boss) { const a = Math.atan2(e.y - P.y, e.x - P.x); e.kx += Math.cos(a) * 200; e.ky += Math.sin(a) * 200; } });
-    } else { P.hp = 0; endRun(false); }
+    P.hp = 0; endRun(false);
   }
 }
 
@@ -247,11 +242,12 @@ function fireLmb() {
   P.aim = Math.atan2(mw.y - (P.y - 9), mw.x - P.x);
   P.face = Math.cos(P.aim) >= 0 ? 1 : -1;
   P.hand ^= 1; P.handT = 0.12;
-  if (P.final > 0) { finalShot(); P.cds.lmb = SKILLS.r.rate * P.mod.atkSpd; return; }
-  P.cds.lmb = S.cd * P.mod.atkSpd;
+  const fin = P.final > 0;
+  P.cds.lmb = (fin ? SKILLS.r.rate : S.cd) * P.mod.atkSpd;
   P.shotCount++;
   const hp = handPos(P.hand);
-  if (P.shotCount % S.chainEvery === 0 && chainLightning(hp)) return;
+  // jeder 3. Schuss (in der Finalform jeder Schuss) wird zur Blitzkette
+  if ((fin || P.shotCount % S.chainEvery === 0) && chainLightning(hp)) return;
   G.shots.push({ kind: 'slime', x: hp.x, y: hp.y, vx: Math.cos(P.aim) * S.speed, vy: Math.sin(P.aim) * S.speed,
                  dmg: lmbDamage(), life: S.range / S.speed, r: 4 });
   burst(hp.x, hp.y, 3, LIME, 40, 0.2, 1);
@@ -281,27 +277,8 @@ function chainLightning(from) {
   return true;
 }
 
-function finalShot() {
-  const R = SKILLS.r, mw = mouseWorld();
-  const list = [];
-  for (const e of G.enemies) {
-    if (e.dead) continue;
-    if (dist2(e.x, e.y, P.x, P.y) > R.range * R.range) continue;
-    list.push([dist2(e.x, e.y, mw.x, mw.y), e]);
-  }
-  list.sort((a, b) => a[0] - b[0]);
-  const dmg = lmbDamage() * R.dmgMult;
-  const hp = handPos(P.hand);
-  for (let i = 0; i < R.targets; i++) {
-    const tgt = list[i] ? list[i][1] : null;
-    const a = tgt ? Math.atan2(tgt.y - hp.y, tgt.x - hp.x) : P.aim + (i - R.targets / 2) * 0.12;
-    G.shots.push({ kind: 'fbolt', x: hp.x, y: hp.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, dmg, life: 0.8, r: 4, target: tgt });
-  }
-  burst(hp.x, hp.y, 6, LIME, 80, 0.25, 2);
-  SND.play('shoot');
-}
-
 function skillLocked(k) {
+  if (!P.unlocked[k]) return true;
   if (P.beam) return true;
   if (P.final > 0 && k !== 'lmb') return true;
   return false;
@@ -697,8 +674,16 @@ function checkLevelUp() {
 }
 function openChoice(title) {
   G.state = 'choice'; G.choiceTitle = title;
-  const pool = UPGRADES.filter(u => (G.up[u.id] || 0) < u.max && !(u.id === 'tent2' && false));
+  // Werte-Karten + Karten für bereits freigeschaltete Fähigkeiten
+  const pool = UPGRADES.filter(u => (G.up[u.id] || 0) < u.max && (!u.skill || P.unlocked[u.skill])
+    && (u.id !== 'cdr' || Object.keys(P.unlocked).length > 1));
   const pick = [];
+  // ab UNLOCK_LEVEL: immer mindestens eine Freischalt-Karte, solange noch etwas gesperrt ist
+  const locked = G.level >= UNLOCK_LEVEL ? UNLOCKS.filter(u => !P.unlocked[u.unlock]) : [];
+  if (locked.length) {
+    pick.push(locked.splice(Math.floor(Math.random() * locked.length), 1)[0]);
+    pool.push(...locked);
+  }
   while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   for (const f of FALLBACK_UPGRADES) if (pick.length < 3) pick.push(f);
   G.choices = pick;

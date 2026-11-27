@@ -82,16 +82,17 @@ function drawHeroSelect(ctx, dt) {
   drawText(ctx, 'KYNOX', x + 70, y + 204, LIME, 2, 'c');
   drawText(ctx, 'DER SCHLEIMBRINGER', x + 70, y + 224, '#c08af0', 1, 'c');
   drawText(ctx, 'LEBEN ' + (HEROES.kynox.hp + (SAVE.meta.hp || 0) * 10), x + 70, y + 240, '#ff8a7a', 1, 'c');
+  drawText(ctx, 'Q-T AB LEVEL ' + UNLOCK_LEVEL + ' FREISCHALTEN', x + 263, y + h - 14, '#ffd84a', 1, 'c');
   const lines = [
     ['lmb', 'LINKSKLICK', 'Schleim, jeder 3. Schuss Blitzkette'],
     ['q', 'Q · BLACK HOLE', 'Zieht Gegner an, Dauerschaden'],
     ['w', 'W · SCHLEIMSCHILD', 'Schützt. Rest spritzt nach 5 s raus'],
     ['e', 'E · ALIEN-TENTAKEL', 'Spuckt Gift, Gift steckt an'],
-    ['r', 'R · FINALFORM', '8 Ziele pro Angriff, keine Zauber'],
+    ['r', 'R · FINALFORM', 'Jeder Schuss Blitzkette, keine Zauber'],
     ['t', 'T · SCHLEIMSTRAHL', 'Großer Schaden, langsam laufen'],
   ];
   lines.forEach(([ic, a, b], i) => {
-    const ly = y + 14 + i * 41;
+    const ly = y + 10 + i * 39;
     ctx.fillStyle = DARK; ctx.fillRect(x + 147, ly - 1, 24, 24); ctx.drawImage(icon(ic), x + 148, ly);
     drawText(ctx, a, x + 178, ly + 2, LIME, 1);
     drawText(ctx, b, x + 178, ly + 13, '#e0d0f0', 1);
@@ -140,7 +141,7 @@ function drawHelp(ctx, dt) {
     ['M / N', 'Ton an/aus / Musik an/aus'],
   ];
   rows.forEach(([a, b], i) => { drawText(ctx, a, 90, 66 + i * 20, LIME, 1); drawText(ctx, b, 270, 66 + i * 20, '#ffffff', 1); });
-  const tips = wrapText('Sammle grüne Kristalle für Level-Ups. Jede Minute kommt eine Welle, bei 5:00 und 10:00 ein Boss, bei 15:00 der Endboss. Gold kauft im Labor dauerhafte Verbesserungen.', W - 180, 1);
+  const tips = wrapText('Zu Beginn hast du nur den Linksklick. Sammle grüne Kristalle für Level-Ups, ab Level ' + UNLOCK_LEVEL + ' kannst du Q, W, E, R und T freischalten. Jede Minute kommt eine Welle, bei 5:00 und 10:00 ein Boss, bei 15:00 der Endboss. Gold kauft im Labor dauerhafte Verbesserungen.', W - 180, 1);
   tips.forEach((l, i) => drawText(ctx, l, W / 2, 214 + i * 12, '#c0a8e0', 1, 'c'));
   button(ctx, W / 2 - 70, H - 36, 140, 22, 'ZURÜCK', () => { SCREEN = 'title'; });
 }
@@ -162,7 +163,7 @@ function drawChoice(ctx) {
     drawText(ctx, u.name, x + cw / 2, yy + 76, LIME, 1, 'c');
     const lv = G.up[u.id] || 0;
     if (u.max < 99) {
-      drawText(ctx, lv ? 'STUFE ' + (lv + 1) + '/' + u.max : 'NEU!', x + cw / 2, yy + 90, lv ? '#c08af0' : '#ffd84a', 1, 'c');
+      drawText(ctx, u.unlock ? 'NEUE FÄHIGKEIT!' : lv ? 'STUFE ' + (lv + 1) + '/' + u.max : 'NEU!', x + cw / 2, yy + 90, lv ? '#c08af0' : '#ffd84a', 1, 'c');
       for (let k = 0; k < u.max; k++) { ctx.fillStyle = k < lv ? LIME : k === lv ? '#ffd84a' : '#3a1a5a'; ctx.fillRect(x + cw / 2 - u.max * 4 + k * 8, yy + 102, 6, 4); }
     }
     wrapText(u.desc, cw - 20, 1).forEach((l, j) => drawText(ctx, l, x + cw / 2, yy + 118 + j * 11, '#ffffff', 1, 'c'));

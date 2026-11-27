@@ -372,9 +372,13 @@ function drawHUD(ctx) {
     ctx.fillStyle = DARK; ctx.fillRect(x - 1, y - 1, sw + 2, sw + 2);
     ctx.fillStyle = '#7b3fb8'; ctx.fillRect(x, y, sw, sw);
     ctx.drawImage(icon(k), x + 4, y + 4);
-    const locked = skillLocked(k) && !(k === 'lmb' && !P.beam);
+    const locked = skillLocked(k);
     const cd = P.cds[k], max = k === 'lmb' ? 0 : skillCd(k);
-    if (locked) { ctx.fillStyle = 'rgba(20,4,20,0.7)'; ctx.fillRect(x + 1, y + 1, sw - 2, sw - 2); ctx.fillStyle = '#ff4a3a'; for (let j = 0; j < 18; j++) { ctx.fillRect(x + 6 + j, y + 6 + j, 2, 1); ctx.fillRect(x + 23 - j, y + 6 + j, 2, 1); } }
+    if (!P.unlocked[k]) { // noch nicht freigeschaltet: dunkel mit Schloss
+      ctx.fillStyle = 'rgba(14,4,24,0.85)'; ctx.fillRect(x + 1, y + 1, sw - 2, sw - 2);
+      ctx.fillStyle = '#6a4a8a'; ctx.fillRect(x + 11, y + 6, 8, 2); ctx.fillRect(x + 10, y + 7, 2, 5); ctx.fillRect(x + 18, y + 7, 2, 5);
+      ctx.fillStyle = '#9a7ab8'; ctx.fillRect(x + 8, y + 12, 14, 9); ctx.fillStyle = '#2a1340'; ctx.fillRect(x + 14, y + 15, 2, 3);
+    } else if (locked) { ctx.fillStyle = 'rgba(20,4,20,0.7)'; ctx.fillRect(x + 1, y + 1, sw - 2, sw - 2); ctx.fillStyle = '#ff4a3a'; for (let j = 0; j < 18; j++) { ctx.fillRect(x + 6 + j, y + 6 + j, 2, 1); ctx.fillRect(x + 23 - j, y + 6 + j, 2, 1); } }
     else if (cd > 0 && max > 0) {
       const f = cd / max;
       ctx.fillStyle = 'rgba(10,2,20,0.72)'; ctx.fillRect(x + 1, y + 1, sw - 2, Math.round((sw - 2) * f));
